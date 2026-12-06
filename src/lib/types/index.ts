@@ -133,6 +133,106 @@ export interface SmartBin {
   created_at: string
 }
 
+export interface CollectionVehicle {
+  id: string
+  vehicle_id: string
+  vehicle_type: 'compactor' | 'tipper' | 'dumper' | 'ev'
+  capacity_kg: number
+  current_load_kg: number
+  status: 'idle' | 'on_route' | 'loading' | 'unloading' | 'maintenance' | 'offline'
+  assigned_route_id?: string
+  driver_name?: string
+  driver_phone?: string
+  latitude?: number
+  longitude?: number
+  last_location_update?: string
+  fuel_level?: number
+  odometer_km?: number
+  municipality_id?: string
+  created_at: string
+  updated_at: string
+}
+
+export interface CollectionRoute {
+  id: string
+  route_id: string
+  name: string
+  zone?: string
+  municipality_id?: string
+  assigned_vehicle_id?: string
+  status: 'pending' | 'in_progress' | 'completed' | 'delayed' | 'not_assigned'
+  total_stops: number
+  completed_stops: number
+  total_distance_km?: number
+  estimated_time_min?: number
+  actual_time_min?: number
+  fuel_consumed_l?: number
+  optimization_score?: number
+  route_geometry?: GeoJSON.LineString
+  scheduled_start_time?: string
+  actual_start_time?: string
+  completed_at?: string
+  created_at: string
+  updated_at: string
+}
+
+export interface RouteStop {
+  id: string
+  route_id: string
+  stop_order: number
+  stop_type: 'bin' | 'center' | 'depot' | 'fuel'
+  bin_id?: string
+  center_id?: string
+  latitude: number
+  longitude: number
+  address?: string
+  estimated_arrival?: string
+  actual_arrival?: string
+  status: 'pending' | 'arrived' | 'completed' | 'skipped' | 'missed'
+  waste_collected_kg?: number
+  notes?: string
+  created_at: string
+  updated_at: string
+}
+
+export interface CollectionLog {
+  id: string
+  route_id?: string
+  vehicle_id?: string
+  stop_id?: string
+  collected_at: string
+  waste_type?: string
+  weight_kg?: number
+  fill_level_at_collection?: number
+  duration_min?: number
+  issues?: string
+  created_at: string
+}
+
+export interface VehicleLocationHistory {
+  id: string
+  vehicle_id: string
+  latitude: number
+  longitude: number
+  speed_kmh?: number
+  heading?: number
+  recorded_at: string
+}
+
+export interface RouteOptimizationLog {
+  id: string
+  route_id?: string
+  optimization_type?: string
+  original_distance_km?: number
+  optimized_distance_km?: number
+  distance_saved_km?: number
+  fuel_saved_l?: number
+  time_saved_min?: number
+  co2_reduced_kg?: number
+  algorithm_params?: Record<string, unknown>
+  created_at: string
+}
+
 export interface ChatMessageLocal {
   id: string
   text: string

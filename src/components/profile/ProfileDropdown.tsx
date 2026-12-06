@@ -33,10 +33,22 @@ export function ProfileDropdown() {
           .eq('user_id', user.id)
         
         const totalPoints = data?.points || 0
+        
+        // Normalize role for display
+        const normalizeRole = (role: string | undefined): string => {
+          switch (role?.toLowerCase()) {
+            case 'municipality': return 'Municipality'
+            case 'recycler': return 'Recycler'
+            case 'admin': return 'Administrator'
+            case 'citizen':
+            default: return 'Citizen'
+          }
+        }
+        
         setStats({
           reports: count || 0,
           points: totalPoints,
-          rank: totalPoints >= 1000 ? 'Eco Warrior' : totalPoints >= 500 ? 'Green Guardian' : 'Citizen'
+          rank: normalizeRole(data?.role)
         })
       }
     }
@@ -79,47 +91,47 @@ export function ProfileDropdown() {
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-gray-200 z-50 animate-scale-in overflow-hidden">
+          <div className="absolute right-0 mt-2 w-full min-w-[280px] max-w-[360px] sm:max-w-[400px] bg-white rounded-xl shadow-xl border border-gray-200 z-50 animate-scale-in overflow-hidden">
             {/* Profile Header */}
             <div className="bg-gradient-to-r from-saffron to-saffron-dark p-4 text-white">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 {profile?.avatar_url ? (
                   <Image
                     src={profile.avatar_url}
                     alt="Profile"
                     width={48}
                     height={48}
-                    className="rounded-full object-cover border-2 border-white"
+                    className="rounded-full object-cover border-2 border-white flex-shrink-0"
                   />
                 ) : (
-                  <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-white font-bold text-lg border-2 border-white">
+                  <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-white font-bold text-lg border-2 border-white flex-shrink-0">
                     {profile?.full_name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
                   </div>
                 )}
-                 <div>
-                   <h3 className="font-semibold">{profile?.full_name || 'User'}</h3>
-                   <p className="text-xs text-white/80">{user.email}</p>
-                   <p className="text-[10px] text-white/60 font-mono">{profile?.user_id}</p>
-                   <span className="inline-block mt-1 px-2 py-0.5 bg-white/20 rounded-full text-xs">
-                     {profile?.role || 'Citizen'}
-                   </span>
-                 </div>
+                 <div className="min-w-0">
+                    <h3 className="font-semibold truncate">{profile?.full_name || 'User'}</h3>
+                    <p className="text-xs text-white/80 truncate">{user.email}</p>
+                    <p className="text-[10px] text-white/60 font-mono truncate">{profile?.user_id}</p>
+                    <span className="inline-block mt-1 px-2 py-0.5 bg-white/20 rounded-full text-xs">
+                      {profile?.role || 'Citizen'}
+                    </span>
+                  </div>
               </div>
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-3 gap-2 p-3 border-b border-gray-100">
-              <div className="text-center">
+            <div className="grid grid-cols-[1fr_1fr_minmax(100px,1fr)] gap-2 p-3 border-b border-gray-100">
+              <div className="text-center min-w-0">
                 <p className="text-lg font-bold text-navy">{stats.reports}</p>
-                <p className="text-xs text-gray-500">Reports</p>
+                <p className="text-xs text-gray-500 truncate">Reports</p>
               </div>
-              <div className="text-center border-x border-gray-100">
+              <div className="text-center border-x border-gray-100 min-w-0">
                 <p className="text-lg font-bold text-saffron">{stats.points}</p>
-                <p className="text-xs text-gray-500">Points</p>
+                <p className="text-xs text-gray-500 truncate">Points</p>
               </div>
-              <div className="text-center">
-                <p className="text-lg font-bold text-green">{stats.rank.split(' ')[0]}</p>
-                <p className="text-xs text-gray-500">Rank</p>
+              <div className="text-center min-w-0">
+                <p className="text-base font-bold text-green truncate">{stats.rank}</p>
+                <p className="text-xs text-gray-500 truncate">Rank</p>
               </div>
             </div>
 

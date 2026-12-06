@@ -1,6 +1,6 @@
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import MonitorDashboard from './MonitorDashboard'
+import ICRODashboardClient from './ICRODashboardClient'
 
 export default async function MonitorPage() {
   const supabase = await createServerSupabaseClient()
@@ -21,5 +21,5 @@ export default async function MonitorPage() {
     redirect('/profile')
   }
 
-  return <MonitorDashboard userRole={profile.role} />
+  return <ICRODashboardClient userRole={profile.role} />
 }

@@ -999,7 +999,7 @@ export default function AlertsPage() {
               >
                 Next
               </button>
-</nav>
+            </nav>
           </div>
         </section>
 
