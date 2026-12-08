@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import {
   LayoutDashboard,
   Map,
@@ -37,7 +38,7 @@ const navItems = [
   { id: 'routes', icon: Route, label: 'icro.sidebar.routes' },
   { id: 'collections', icon: Package, label: 'icro.sidebar.collections' },
   { id: 'bins', icon: Trash2, label: 'icro.sidebar.bins' },
-  { id: 'complaints', icon: AlertCircle, label: 'icro.sidebar.complaints' },
+  { id: 'complaints', icon: AlertCircle, label: 'icro.sidebar.complaints', href: '/monitor/complaints' },
   { id: 'workforce', icon: Users, label: 'icro.sidebar.workforce' },
   { id: 'analytics', icon: BarChart3, label: 'icro.sidebar.analytics' },
   { id: 'alerts', icon: Bell, label: 'icro.sidebar.alerts' },
@@ -54,6 +55,8 @@ export default function Sidebar({
   userRole,
   t,
 }: SidebarProps) {
+  const router = useRouter()
+
   return (
     <>
       {/* Mobile Overlay */}
@@ -98,6 +101,30 @@ export default function Sidebar({
           {navItems.map((item) => {
             const Icon = item.icon
             const isActive = activeSection === item.id
+            
+            // Handle complaints navigation separately
+            if (item.id === 'complaints' && item.href) {
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    router.push(item.href!)
+                    onClose()
+                  }}
+                  role="menuitem"
+                  aria-selected={isActive}
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg monitor-text-sm font-medium transition-all duration-200 min-w-0 ${
+                    isActive
+                      ? 'bg-saffron/10 text-saffron border-l-3 border-saffron'
+                      : 'text-gray-600 hover:bg-gray-50 hover:text-navy'
+                  }`}
+                >
+                  <Icon className={`w-4.5 h-4.5 flex-shrink-0 ${isActive ? 'text-saffron' : 'text-gray-400'}`} aria-hidden="true" />
+                  <span className="truncate monitor-text-sm">{t(item.label)}</span>
+                </button>
+              )
+            }
+            
             return (
               <button
                 key={item.id}

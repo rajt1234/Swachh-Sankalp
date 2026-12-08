@@ -10,7 +10,7 @@ const ICRODashboard = dynamic(
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-saffron border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-navy font-medium text-lg">Loading ICRO Dashboard...</p>
+           <p className="text-navy font-medium text-lg">Loading Dashboard</p>
           <p className="text-sm text-gray-500 mt-1">Initializing route optimization systems</p>
         </div>
       </div>

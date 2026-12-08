@@ -227,7 +227,7 @@ export default function ICRODashboard({ userRole }: ICRODashboardProps) {
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <Loader2 className="w-12 h-12 animate-spin text-saffron mx-auto mb-4" />
-            <p className="text-navy font-medium text-lg">Loading ICRO Dashboard...</p>
+            <p className="text-navy font-medium text-lg">Loading Dashboard</p>
             <p className="text-sm text-gray-500 mt-1">Initializing route optimization systems</p>
           </div>
         </div>
