@@ -6,7 +6,6 @@ import {
   Battery,
   Clock3,
   Database,
-  MapPin,
   Pause,
   Play,
   Radio,
