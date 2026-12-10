@@ -178,7 +178,7 @@ export default function Home() {
     <div className="flex flex-col">
       {/* Image Carousel */}
       <section className="relative h-[350px] md:h-[450px] overflow-hidden">
-        <div 
+        <div
           className="carousel-track h-full"
           style={{ transform: `translateX(-${currentSlide * 100}%)` }}
         >
@@ -191,9 +191,9 @@ export default function Home() {
                 className={`carousel-slide h-full flex items-center justify-center ${index === 0 || index === 1 || index === 2 ? '' : `bg-gradient-to-br ${slide.gradient}`}`}
                 style={
                   index === 0 ? { backgroundImage: 'url(/images/clean-india.png)', backgroundSize: '100% 100%', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' } :
-                  index === 1 ? { backgroundImage: 'url(/images/clean-india-2.png)', backgroundSize: '100% 100%', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' } :
-                  index === 2 ? { backgroundImage: 'url(/images/clean-india-3.png)', backgroundSize: '100% 100%', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' } :
-                  {}
+                    index === 1 ? { backgroundImage: 'url(/images/clean-india-2.png)', backgroundSize: '100% 100%', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' } :
+                      index === 2 ? { backgroundImage: 'url(/images/clean-india-3.png)', backgroundSize: '100% 100%', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' } :
+                        {}
                 }
               >
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
@@ -204,13 +204,13 @@ export default function Home() {
                         <span className={`text-xs font-medium ${index === 0 || index === 1 || index === 2 ? 'text-white' : colors.text}`}>{slide.subtitle}</span>
                       </div>
                       <div className={`rounded-xl p-4 md:p-5 ${index === 0 || index === 1 || index === 2 ? 'backdrop-blur-md bg-white/70 border border-white/60 shadow-lg max-w-2xl' : ''}`}>
-                        <h1 
+                        <h1
                           className="text-2xl md:text-4xl font-bold text-navy mb-4 leading-tight"
                           style={index === 0 || index === 1 || index === 2 ? { textShadow: 'none' } : {}}
                         >
                           {slide.title}
                         </h1>
-                        <p 
+                        <p
                           className="text-base md:text-lg text-gray-700 mb-6 max-w-2xl"
                           style={index === 0 || index === 1 || index === 2 ? { textShadow: 'none' } : {}}
                         >
@@ -259,9 +259,8 @@ export default function Home() {
             <button
               key={index}
               onClick={() => setCurrentSlide(index)}
-              className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
-                currentSlide === index ? 'bg-saffron w-6' : 'bg-white/50 hover:bg-white/80'
-              }`}
+              className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${currentSlide === index ? 'bg-saffron w-6' : 'bg-white/50 hover:bg-white/80'
+                }`}
             />
           ))}
         </div>
@@ -273,14 +272,14 @@ export default function Home() {
       {/* Stats Section */}
       <section className="py-16 bg-white" ref={statsRef.ref}>
         <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${statsRef.isVisible ? 'animate-slide-up' : 'opacity-0'}`}>
-        <div className="text-center mb-6 md:mb-8">
-          <h2 className="text-3xl md:text-4xl font-bold text-navy mb-4">
-            Impact at a Glance
-          </h2>
-          <div className="w-20 h-1 bg-saffron mx-auto" />
-        </div>
-        <StackedCarousel />
-        <BenefitsGrid />
+          <div className="text-center mb-6 md:mb-8">
+            <h2 className="text-3xl md:text-4xl font-bold text-navy mb-4">
+              Impact at a Glance
+            </h2>
+            <div className="w-20 h-1 bg-saffron mx-auto" />
+          </div>
+          <StackedCarousel />
+          <BenefitsGrid />
         </div>
       </section>
 
@@ -306,7 +305,7 @@ export default function Home() {
                   style={{ borderLeftColor: card.color }}
                 >
                   <div className="p-4 flex items-center gap-4">
-                    <div 
+                    <div
                       className="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center shadow-sm transition-all duration-300 group-hover:scale-110"
                       style={{ backgroundColor: card.color, color: '#fff' }}
                     >
@@ -341,18 +340,18 @@ export default function Home() {
         </div>
         <div className={`max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 ${ctaRef.isVisible ? 'animate-scale-in' : 'opacity-0'}`}>
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-            Join the Movement
+            Join Us
           </h2>
           <p className="text-lg text-white/90 mb-8 max-w-2xl mx-auto">
             Be part of the solution. Report issues, segregate waste, and help build a cleaner India.
           </p>
-                          <Link
-                            href={joinHref}
-                            className="inline-block px-10 py-4 bg-navy text-white rounded-lg font-semibold text-lg hover:bg-navy-light transition-all duration-200 hover:shadow-xl hover:scale-105"
-                            suppressHydrationWarning
-                          >
-                            {joinLabel}
-                          </Link>
+          <Link
+            href={joinHref}
+            className="inline-block px-10 py-4 bg-navy text-white rounded-lg font-semibold text-lg hover:bg-navy-light transition-all duration-200 hover:shadow-xl hover:scale-105"
+            suppressHydrationWarning
+          >
+            {joinLabel}
+          </Link>
         </div>
       </section>
     </div>
