@@ -363,9 +363,6 @@ export default function ICRODashboard({ userRole }: ICRODashboardProps) {
             />
           </section>
 
-            </>
-          )}
-
           {/* Operational Section - Two Column Two Row Grid */}
           <section className="mb-6 min-w-0" aria-label="Operational Insights">
             <div className="monitor-operational-grid min-w-0">
@@ -375,6 +372,8 @@ export default function ICRODashboard({ userRole }: ICRODashboardProps) {
               <SystemStatus t={t} />
             </div>
           </section>
+            </>
+          )}
         </main>
       </div>
     </div>
