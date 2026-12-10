@@ -65,7 +65,7 @@ export function Header() {
               <span className="hidden sm:inline text-gray-300">Swachh Bharat Mission</span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="hidden sm:inline text-gray-300">स्वच्छ भारत, सुंदर भारत</span>
+              <span className="hidden sm:inline text-gray-300">From Complaint to Resolution</span>
             </div>
         </div>
       </div>

@@ -10,9 +10,9 @@ import { createClient } from '@/lib/supabase/client'
 
 const carouselSlides = [
   {
-    title: 'Swachh Bharat Mission',
+    title: 'Smart Waste Solutions',
     subtitle: 'Clean India, Green India',
-    description: 'Join the largest civic movement to create a cleaner and greener India through citizen participation and technology.',
+    description: 'Connect citizens, authorities, and recycling resources through smarter waste reporting and environmental management.',
     gradient: 'from-saffron via-orange-100 to-white',
     icon: Globe,
   },

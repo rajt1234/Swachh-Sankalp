@@ -343,6 +343,21 @@ const translations = {
     'icro.weather.stormy': 'Stormy',
     'icro.weather.humidity': 'Humidity',
     'icro.weather.wind': 'Wind',
+
+    // Map (Hotspot Map page)
+    'map.sidebarTitle': 'Map Details',
+    'map.legend.title': 'Legend',
+    'map.legend.highSeverity': 'High Severity',
+    'map.legend.mediumSeverity': 'Medium Severity',
+    'map.legend.lowSeverity': 'Low Severity',
+    'map.legend.fillLevel': 'Fill Level',
+    'map.legend.severity': 'Severity',
+    'map.hotspots': 'Hotspots',
+    'map.bins': 'Smart Bins',
+    'map.viewMore': 'View More',
+    'map.showLess': 'Show Less',
+    'map.bin.fillLevel': 'Fill Level',
+    'map.bin.category': 'Category',
   },
   hi: {
     'nav.home': 'होम',
@@ -676,6 +691,21 @@ const translations = {
     'icro.weather.stormy': 'तूफान',
     'icro.weather.humidity': 'नमी',
     'icro.weather.wind': 'हवा',
+
+    // Map (Hotspot Map page)
+    'map.sidebarTitle': 'मानचित्र विवरण',
+    'map.legend.title': 'लीजेंड',
+    'map.legend.highSeverity': 'उच्च गंभीरता',
+    'map.legend.mediumSeverity': 'मध्यम गंभीरता',
+    'map.legend.lowSeverity': 'कम गंभीरता',
+    'map.legend.fillLevel': 'भराव स्तर',
+    'map.legend.severity': 'गंभीरता',
+    'map.hotspots': 'हॉटस्पॉट',
+    'map.bins': 'स्मार्ट बिन',
+    'map.viewMore': 'और देखें',
+    'map.showLess': 'कम दिखाएं',
+    'map.bin.fillLevel': 'भराव स्तर',
+    'map.bin.category': 'श्रेणी',
   }
 }
 
