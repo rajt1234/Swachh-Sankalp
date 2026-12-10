@@ -124,12 +124,23 @@ export interface CityStats {
 
 export interface SmartBin {
   id: string
-  location_text?: string
-  latitude?: number
-  longitude?: number
+  bin_code?: string | null
+  location_text?: string | null
+  latitude?: number | null
+  longitude?: number | null
   fill_level: number
-  category?: string
-  last_emptied?: string
+  category?: string | null
+  city?: string | null
+  state?: string | null
+  data_source?: 'dataset' | 'sample' | 'manual' | 'live'
+  source_name?: string | null
+  source_url?: string | null
+  source_record_id?: string | null
+  simulation_enabled?: boolean
+  battery_level?: number | null
+  last_reading_at?: string | null
+  last_simulated_at?: string | null
+  last_emptied?: string | null
   created_at: string
 }
 
