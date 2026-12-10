@@ -62,6 +62,7 @@ import OptimizationImpact from './OptimizationImpact'
 import RouteInsights from './RouteInsights'
 import SystemStatus from './SystemStatus'
 import NextBestAction from './NextBestAction'
+import SmartBinMonitoring from './SmartBinMonitoring'
 
 interface ICRODashboardProps {
   userRole: 'municipality' | 'recycler'
@@ -153,6 +154,10 @@ export default function ICRODashboard({ userRole }: ICRODashboardProps) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'route_stops' }, async () => {
         const { data } = await supabase.from('route_stops').select('*').order('stop_order')
         if (data) setStops(data as RouteStop[])
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'smart_bins' }, async () => {
+        const { data } = await supabase.from('smart_bins').select('*')
+        if (data) setBins(data as SmartBin[])
       })
       .subscribe()
 
@@ -282,6 +287,10 @@ export default function ICRODashboard({ userRole }: ICRODashboardProps) {
 
         {/* Dashboard Content */}
         <main className="flex-1 pt-2 sm:pt-3 lg:pt-4 px-3 sm:px-4 lg:px-6 pb-6 min-w-0 monitor-scrollbar">
+          {activeSection === 'bins' ? (
+            <SmartBinMonitoring userRole={userRole} />
+          ) : (
+            <>
           {/* Demo Mode Banner */}
           <div className="mb-3 flex items-start justify-between gap-3 p-3 bg-amber-50 border border-amber-200 rounded-lg min-w-0">
             <div className="flex items-start gap-2 min-w-0">
@@ -353,6 +362,9 @@ export default function ICRODashboard({ userRole }: ICRODashboardProps) {
               t={t}
             />
           </section>
+
+            </>
+          )}
 
           {/* Operational Section - Two Column Two Row Grid */}
           <section className="mb-6 min-w-0" aria-label="Operational Insights">
