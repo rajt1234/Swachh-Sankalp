@@ -455,43 +455,43 @@ export default function MonitorDashboard({ userRole }: MonitorDashboardProps) {
             <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-4 mb-6">
               <StatCard
                 title={t('monitor.stats.totalReports')}
-                value={stats.totalComplaints.toLocaleString()}
+                value={stats.totalComplaints.toLocaleString('en-IN')}
                 icon={<FileText className="w-6 h-6 text-white" />}
                 accent="bg-saffron"
               />
               <StatCard
                 title={t('monitor.stats.pendingReports')}
-                value={stats.pendingComplaints.toLocaleString()}
+                value={stats.pendingComplaints.toLocaleString('en-IN')}
                 icon={<Clock className="w-6 h-6 text-white" />}
                 accent="bg-navy"
               />
               <StatCard
                 title={t('monitor.stats.inProgress')}
-                value={stats.inProgressComplaints.toLocaleString()}
+                value={stats.inProgressComplaints.toLocaleString('en-IN')}
                 icon={<AlertTriangle className="w-6 h-6 text-white" />}
                 accent="bg-saffron-dark"
               />
               <StatCard
                 title={t('monitor.stats.resolvedReports')}
-                value={stats.resolvedComplaints.toLocaleString()}
+                value={stats.resolvedComplaints.toLocaleString('en-IN')}
                 icon={<CheckCircle2 className="w-6 h-6 text-white" />}
                 accent="bg-green"
               />
               <StatCard
                 title={t('monitor.stats.rejectedReports')}
-                value={stats.rejectedComplaints.toLocaleString()}
+                value={stats.rejectedComplaints.toLocaleString('en-IN')}
                 icon={<Trash2 className="w-6 h-6 text-white" />}
                 accent="bg-red-500"
               />
               <StatCard
                 title={t('monitor.stats.registeredUsers')}
-                value={stats.totalUsers.toLocaleString()}
+                value={stats.totalUsers.toLocaleString('en-IN')}
                 icon={<Users className="w-6 h-6 text-white" />}
                 accent="bg-navy-light"
               />
               <StatCard
                 title={t('monitor.stats.totalPointsDistributed')}
-                value={stats.totalPointsDistributed.toLocaleString()}
+                value={stats.totalPointsDistributed.toLocaleString('en-IN')}
                 icon={<Award className="w-6 h-6 text-white" />}
                 accent="bg-amber-500"
               />
@@ -827,7 +827,7 @@ export default function MonitorDashboard({ userRole }: MonitorDashboardProps) {
                                 {user.role}
                               </span>
                             </td>
-                            <td className="py-3 px-4 text-sm font-bold text-navy">{totalPoints.toLocaleString()}</td>
+                            <td className="py-3 px-4 text-sm font-bold text-navy">{totalPoints.toLocaleString('en-IN')}</td>
                             <td className="py-3 px-4 text-sm text-gray-600">{userRewards.length} rewards</td>
                             <td className="py-3 px-4 text-sm text-gray-600">
                               {lastReward
@@ -1044,7 +1044,7 @@ onChange={e => handleStatusChange(complaint.id, e.target.value as Complaint['sta
                               {[user.city, user.state].filter(Boolean).join(', ') || 'N/A'}
                             </td>
                             <td className="py-3 px-4 text-sm font-medium text-navy">{userComplaints.length}</td>
-                            <td className="py-3 px-4 text-sm font-bold text-saffron">{totalPoints.toLocaleString()}</td>
+                            <td className="py-3 px-4 text-sm font-bold text-saffron">{totalPoints.toLocaleString('en-IN')}</td>
                             <td className="py-3 px-4 text-sm text-gray-600">{dateStr}</td>
                           </tr>
                         )

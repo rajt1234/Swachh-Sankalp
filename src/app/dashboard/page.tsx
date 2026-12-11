@@ -483,35 +483,35 @@ export default function DashboardPage() {
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
           <StatCard
             title={t('dashboard.totalComplaints')}
-            value={totalComplaints.toLocaleString()}
+            value={totalComplaints.toLocaleString('en-IN')}
             icon={<FileText className="w-6 h-6 text-white" />}
             accent="bg-saffron"
             trend="+12% this week"
           />
           <StatCard
             title={t('dashboard.resolved')}
-            value={resolvedComplaints.toLocaleString()}
+            value={resolvedComplaints.toLocaleString('en-IN')}
             icon={<CheckCircle2 className="w-6 h-6 text-white" />}
             accent="bg-green"
             trend="+8% this week"
           />
           <StatCard
             title={t('dashboard.pending')}
-            value={pendingComplaints.toLocaleString()}
+            value={pendingComplaints.toLocaleString('en-IN')}
             icon={<Clock className="w-6 h-6 text-white" />}
             accent="bg-navy"
             trend="-3% this week"
           />
           <StatCard
             title={t('dashboard.wasteCollected')}
-            value={wasteCollected.toLocaleString()}
+            value={wasteCollected.toLocaleString('en-IN')}
             icon={<Trash2 className="w-6 h-6 text-white" />}
             accent="bg-saffron-dark"
             trend="+5% this week"
-          />
+           />
           <StatCard
             title={t('dashboard.activeCitizens')}
-            value={activeCitizens.toLocaleString()}
+            value={activeCitizens.toLocaleString('en-IN')}
             icon={<Users className="w-6 h-6 text-white" />}
             accent="bg-navy-light"
             trend="+15% this week"
@@ -613,9 +613,9 @@ export default function DashboardPage() {
                           <td className="py-3 font-semibold text-navy">{i + 1}</td>
                           <td className="py-3 font-medium text-gray-800">{c.city}</td>
                           <td className="py-3 text-gray-500">{c.state}</td>
-                          <td className="py-3 text-right text-gray-700">{c.complaints_resolved.toLocaleString()}</td>
-                          <td className="py-3 text-right text-gray-700">{c.waste_collected_kg.toLocaleString()}</td>
-                          <td className="py-3 text-right text-gray-700">{c.citizens_active.toLocaleString()}</td>
+                          <td className="py-3 text-right text-gray-700">{c.complaints_resolved.toLocaleString('en-IN')}</td>
+                          <td className="py-3 text-right text-gray-700">{c.waste_collected_kg.toLocaleString('en-IN')}</td>
+                          <td className="py-3 text-right text-gray-700">{c.citizens_active.toLocaleString('en-IN')}</td>
                           <td className="py-3 text-right">
                             <span className="inline-block px-2 py-0.5 rounded-full bg-green/10 text-green font-semibold text-xs">
                               {c.recycling_rate}%
@@ -638,9 +638,9 @@ export default function DashboardPage() {
                             <td className="py-3 font-semibold text-navy">{i + 1}</td>
                             <td className="py-3 font-medium text-gray-800">{c.city}</td>
                             <td className="py-3 text-gray-500">{c.state}</td>
-                            <td className="py-3 text-right text-gray-700">{c.complaints_resolved.toLocaleString()}</td>
-                            <td className="py-3 text-right text-gray-700">{c.waste_collected_kg.toLocaleString()}</td>
-                            <td className="py-3 text-right text-gray-700">{c.citizens_active.toLocaleString()}</td>
+                            <td className="py-3 text-right text-gray-700">{c.complaints_resolved.toLocaleString('en-IN')}</td>
+                            <td className="py-3 text-right text-gray-700">{c.waste_collected_kg.toLocaleString('en-IN')}</td>
+                            <td className="py-3 text-right text-gray-700">{c.citizens_active.toLocaleString('en-IN')}</td>
                             <td className="py-3 text-right">
                               <span className="inline-block px-2 py-0.5 rounded-full bg-green/10 text-green font-semibold text-xs">
                                 {c.recycling_rate}%

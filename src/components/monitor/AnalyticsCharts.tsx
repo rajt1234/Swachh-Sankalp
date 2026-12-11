@@ -304,16 +304,6 @@ export default function AnalyticsCharts({ routes, stops, vehicles, t }: Analytic
             <Legend />
           </PieChart>
         </ResponsiveContainer>
-        <div className="mt-3 space-y-1.5">
-          {utilizationData.map((entry, index) => (
-            <div key={index} className="flex items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: entry.color }} />
-              <span className="monitor-text-sm text-gray-700">{entry.name}</span>
-              <span className="font-medium text-navy ml-auto">{entry.value}</span>
-              <span className="monitor-text-xs text-gray-500">({((entry.value / totalVehicles) * 100).toFixed(0)}%)</span>
-            </div>
-          ))}
-        </div>
       </ChartCard>
 
       {/* Card 4: Top Performing Routes */}
@@ -335,25 +325,6 @@ export default function AnalyticsCharts({ routes, stops, vehicles, t }: Analytic
             </Bar>
           </BarChart>
         </ResponsiveContainer>
-        <div className="mt-3 space-y-1.5">
-          {topRoutesData.map((entry, index) => (
-            <div key={entry.name} className="flex items-center gap-2 p-1.5 bg-gray-50 rounded">
-              <span className="w-5 h-5 rounded-full bg-saffron/10 text-saffron monitor-text-xs font-bold flex items-center justify-center">
-                {index + 1}
-              </span>
-              <div className="flex-1 min-w-0">
-                <p className="font-medium text-navy truncate monitor-text-sm">{entry.name}</p>
-                <p className="monitor-text-xs text-gray-500">{entry.stops} {t('icro.analytics.collections')}</p>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <div className="w-20 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                  <div className="h-full bg-saffron rounded-full transition-all duration-500" style={{ width: `${entry.completion}%` }} />
-                </div>
-                <span className="font-bold text-navy monitor-text-sm">{entry.completion}%</span>
-              </div>
-            </div>
-          ))}
-        </div>
       </ChartCard>
     </div>
   )

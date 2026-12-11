@@ -358,6 +358,7 @@ const translations = {
     'map.showLess': 'Show Less',
     'map.bin.fillLevel': 'Fill Level',
     'map.bin.category': 'Category',
+    'map.overview.totalHotspots': 'Total Hotspots',
   },
   hi: {
     'nav.home': 'होम',
@@ -706,6 +707,7 @@ const translations = {
     'map.showLess': 'कम दिखाएं',
     'map.bin.fillLevel': 'भराव स्तर',
     'map.bin.category': 'श्रेणी',
+    'map.overview.totalHotspots': 'कुल हॉटस्पॉट',
   }
 }
 

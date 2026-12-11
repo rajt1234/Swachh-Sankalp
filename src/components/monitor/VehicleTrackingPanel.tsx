@@ -130,7 +130,7 @@ export default function VehicleTrackingPanel({
 
                   {/* Load Info */}
                   <div className="mt-1.5 flex items-center justify-between monitor-text-xs text-gray-500">
-                    <span>Load: {vehicle.current_load_kg.toLocaleString()} / {vehicle.capacity_kg.toLocaleString()} kg</span>
+                    <span>Load: {vehicle.current_load_kg.toLocaleString('en-IN')} / {vehicle.capacity_kg.toLocaleString('en-IN')} kg</span>
                     {vehicle.fuel_level !== undefined && (
                       <span className="flex items-center gap-1">
                         <TrendingUp className="w-2.5 h-2.5" />

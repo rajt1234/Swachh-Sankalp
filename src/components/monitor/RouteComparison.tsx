@@ -63,10 +63,10 @@ export default function RouteComparison({ routes, t }: RouteComparisonProps) {
       icon: Icon,
       color,
       bg,
-      todayValue: typeof todayValue === 'number' ? todayValue.toLocaleString() : todayValue,
-      prevValue: typeof prevValue === 'number' ? prevValue.toLocaleString() : prevValue,
+      todayValue: typeof todayValue === 'number' ? todayValue.toLocaleString('en-IN') : todayValue,
+      prevValue: typeof prevValue === 'number' ? prevValue.toLocaleString('en-IN') : prevValue,
       trend,
-      savings: savings > 0 ? `+${savings.toLocaleString()}` : savings.toLocaleString(),
+      savings: savings > 0 ? `+${savings.toLocaleString('en-IN')}` : savings.toLocaleString('en-IN'),
       savingsPercent: Math.abs(savingsPercent),
       isPositive: savings > 0,
     }

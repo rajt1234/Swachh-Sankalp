@@ -97,7 +97,7 @@ export default function StatCards({ stats, t }: StatCardsProps) {
                 <p className="monitor-kpi-label text-gray-500 truncate">{t(config.title)}</p>
                 <div className="flex items-baseline gap-0.5 mt-0.5">
                   <p className="monitor-kpi-value text-navy truncate">
-                    {typeof value === 'number' ? value.toLocaleString() : value}
+                    {typeof value === 'number' ? value.toLocaleString('en-IN') : value}
                     {config.unit && <span className="monitor-text-sm font-normal text-gray-500 ml-0.5">{t(config.unit)}</span>}
                   </p>
                 </div>

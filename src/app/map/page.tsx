@@ -4,7 +4,7 @@ import { useState, Suspense } from 'react'
 import { useLanguage } from '@/lib/i18n'
 import { Complaint, SmartBin } from '@/lib/types'
 import dynamic from 'next/dynamic'
-import { MapPin, Trash2, ChevronDown, ChevronUp, X } from 'lucide-react'
+import { MapPin, Trash2, X } from 'lucide-react'
 
 const MapComponent = dynamic(() => import('@/components/map/MapComponent'), {
   ssr: false,
@@ -44,11 +44,18 @@ const binData: SmartBin[] = [
 
 export default function MapPage() {
   const { t } = useLanguage()
-  const [selectedHotspot, setSelectedHotspot] = useState<Complaint | null>(null)
   const [showAllHotspots, setShowAllHotspots] = useState(false)
   const [showAllBins, setShowAllBins] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [activeSidebarTab, setActiveSidebarTab] = useState<'legend' | 'hotspots' | 'bins'>('hotspots')
+  const [activeSidebarTab, setActiveSidebarTab] = useState<'hotspots' | 'bins'>('hotspots')
+
+  // Calculate hotspot severity counts
+  const severityCounts = {
+    total: hotspotData.length,
+    high: hotspotData.filter(h => h.ai_severity === 'high').length,
+    medium: hotspotData.filter(h => h.ai_severity === 'medium').length,
+    low: hotspotData.filter(h => h.ai_severity === 'low').length,
+  }
 
   const getSeverityColor = (severity: string) => {
     if (severity === 'high') return 'bg-red-500'
@@ -68,27 +75,6 @@ export default function MapPage() {
     return '#22c55e'
   }
 
-  const LegendPanel = () => (
-    <div className="space-y-3">
-      <div className="flex items-center gap-3">
-        <div className="w-4 h-4 rounded-full bg-red-500" />
-        <span className="text-sm text-gray-700">{t('map.legend.highSeverity') || 'High Severity'}</span>
-      </div>
-      <div className="flex items-center gap-3">
-        <div className="w-4 h-4 rounded-full bg-yellow-500" />
-        <span className="text-sm text-gray-700">{t('map.legend.mediumSeverity') || 'Medium Severity'}</span>
-      </div>
-      <div className="flex items-center gap-3">
-        <div className="w-4 h-4 rounded-full bg-green-500" />
-        <span className="text-sm text-gray-700">{t('map.legend.lowSeverity') || 'Low Severity'}</span>
-      </div>
-      <div className="flex items-center gap-3">
-        <div className="w-4 h-4 rounded-full bg-saffron" />
-        <span className="text-sm text-gray-700">{t('map.legend.fillLevel') || 'Fill Level'}</span>
-      </div>
-    </div>
-  )
-
   const HotspotsPanel = () => (
     <div className="space-y-3">
       {(showAllHotspots ? hotspotData : hotspotData.slice(0, 5)).map((hotspot) => {
@@ -106,10 +92,7 @@ export default function MapPage() {
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div
                   className="h-2 rounded-full transition-all"
-                  style={{
-                    width: `${percentage}%`,
-                    backgroundColor: barColor,
-                  }}
+                  style={{ width: `${percentage}%`, backgroundColor: barColor }}
                 />
               </div>
             </div>
@@ -140,10 +123,7 @@ export default function MapPage() {
             <div className="w-full bg-gray-200 rounded-full h-2">
               <div
                 className="h-2 rounded-full transition-all"
-                style={{
-                  width: `${bin.fill_level}%`,
-                  backgroundColor: getFillLevelColor(bin.fill_level),
-                }}
+                style={{ width: `${bin.fill_level}%`, backgroundColor: getFillLevelColor(bin.fill_level) }}
               />
             </div>
           </div>
@@ -163,8 +143,6 @@ export default function MapPage() {
 
   const renderSidebarContent = () => {
     switch (activeSidebarTab) {
-      case 'legend':
-        return <LegendPanel />
       case 'hotspots':
         return <HotspotsPanel />
       case 'bins':
@@ -173,123 +151,162 @@ export default function MapPage() {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-64px)]">
-      {/* Header */}
-      <div className="bg-navy text-white px-4 py-3">
-        <div className="flex items-center justify-between">
+      <div className="min-h-[calc(100vh-64px)] bg-white">
+      {/* Page Header - Matching Rewards page style */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+        <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-lg font-bold">{t('dashboard.wasteHotspots')}</h1>
-            <p className="text-xs text-gray-300">Real-time waste hotspot visualization and smart bin monitoring</p>
+            <h1 className="text-3xl font-bold text-navy mb-1">{t('dashboard.wasteHotspots')}</h1>
+            <p className="text-gray-600 mb-0.5">Real-time waste hotspot visualization and smart bin monitoring</p>
           </div>
           {/* Mobile sidebar toggle */}
           <button
-            className="lg:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
+            className="lg:hidden p-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors"
             onClick={() => setSidebarOpen(true)}
             aria-label="Open sidebar"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-5 h-5 text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
         </div>
       </div>
 
-      <div className="flex flex-1 overflow-hidden relative">
-        {/* Map - Full width on all screens */}
-        <div className="flex-1 relative">
-          <Suspense fallback={
-            <div className="flex items-center justify-center h-full bg-gray-100">
-              <div className="text-center">
-                <div className="w-12 h-12 border-4 border-saffron border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-                <p className="text-gray-600">Loading map...</p>
-              </div>
+      {/* Hotspot Overview Cards */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {/* Total Hotspots */}
+          <div className="bg-white rounded-lg border border-gray-200 p-4 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-saffron/10 flex items-center justify-center">
+              <MapPin className="w-5 h-5 text-saffron" />
             </div>
-          }>
-            <MapComponent
-              hotspotData={hotspotData}
-              binData={binData}
-              selectedHotspot={selectedHotspot}
-              setSelectedHotspot={setSelectedHotspot}
-            />
-          </Suspense>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-gray-500">{t('map.overview.totalHotspots') || 'Total Hotspots'}</p>
+              <p className="text-2xl font-bold text-navy">{severityCounts.total}</p>
+            </div>
+          </div>
+          
+          {/* High Severity */}
+          <div className="bg-white rounded-lg border border-gray-200 p-4 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center">
+              <div className="w-5 h-5 rounded-full bg-red-500" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-gray-500">{t('map.legend.highSeverity') || 'High Severity'}</p>
+              <p className="text-2xl font-bold text-red-600">{severityCounts.high}</p>
+            </div>
+          </div>
+          
+          {/* Medium Severity */}
+          <div className="bg-white rounded-lg border border-gray-200 p-4 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-yellow-50 flex items-center justify-center">
+              <div className="w-5 h-5 rounded-full bg-yellow-500" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-gray-500">{t('map.legend.mediumSeverity') || 'Medium Severity'}</p>
+              <p className="text-2xl font-bold text-yellow-600">{severityCounts.medium}</p>
+            </div>
+          </div>
+          
+          {/* Low Severity */}
+          <div className="bg-white rounded-lg border border-gray-200 p-4 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center">
+              <div className="w-5 h-5 rounded-full bg-green-500" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-gray-500">{t('map.legend.lowSeverity') || 'Low Severity'}</p>
+              <p className="text-2xl font-bold text-green-600">{severityCounts.low}</p>
+            </div>
+          </div>
         </div>
+      </div>
 
-        {/* Mobile Bottom Sheet Sidebar */}
-        {sidebarOpen && (
-          <>
-            <div
-              className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-              onClick={() => setSidebarOpen(false)}
-              aria-hidden="true"
-            />
-            <div className="fixed bottom-0 left-0 right-0 z-50 lg:hidden max-h-[80vh] bg-white rounded-t-2xl shadow-xl animate-slide-up flex flex-col">
-              {/* Sidebar Header */}
-              <div className="flex items-center justify-between p-4 border-b border-gray-200 flex-shrink-0">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-gradient-to-br from-saffron to-saffron-dark rounded-lg flex items-center justify-center">
-                    <MapPin className="w-4 h-4 text-white" />
-                  </div>
-                  <span className="font-semibold text-navy">{t('map.sidebarTitle') || 'Map Details'}</span>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-1">
+        <div className="flex flex-1 overflow-hidden relative" style={{ height: 'calc(100vh - 64px - 175px)' }}>
+          {/* Map - Full width on all screens */}
+          <div className="flex-1 relative">
+            <Suspense fallback={
+              <div className="flex items-center justify-center h-full bg-gray-100">
+                <div className="text-center">
+                  <div className="w-12 h-12 border-4 border-saffron border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                  <p className="text-gray-600">Loading map...</p>
                 </div>
-                <button
-                  onClick={() => setSidebarOpen(false)}
-                  className="p-2 rounded-lg hover:bg-gray-100 text-gray-500"
-                  aria-label="Close sidebar"
-                >
-                  <X className="w-5 h-5" />
-                </button>
               </div>
+            }>
+              <MapComponent />
+            </Suspense>
+          </div>
 
-              {/* Tab Navigation */}
-              <div className="flex border-b border-gray-200 flex-shrink-0 overflow-x-auto">
-                {[
-                  { id: 'legend', label: t('map.legend.title') || 'Legend', icon: null },
-                  { id: 'hotspots', label: t('map.hotspots') || 'Hotspots', icon: MapPin },
-                  { id: 'bins', label: t('map.bins') || 'Smart Bins', icon: Trash2 },
-                ].map((tab) => (
+          {/* Mobile Bottom Sheet Sidebar */}
+          {sidebarOpen && (
+            <>
+              <div
+                className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+                onClick={() => setSidebarOpen(false)}
+                aria-hidden="true"
+              />
+              <div className="fixed bottom-0 left-0 right-0 z-50 lg:hidden max-h-[80vh] bg-white rounded-t-2xl shadow-xl animate-slide-up flex flex-col">
+                {/* Sidebar Header */}
+                <div className="flex items-center justify-between p-4 border-b border-gray-200 flex-shrink-0">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-gradient-to-br from-saffron to-saffron-dark rounded-lg flex items-center justify-center">
+                      <MapPin className="w-4 h-4 text-white" />
+                    </div>
+                    <span className="font-semibold text-navy">{t('map.sidebarTitle') || 'Map Details'}</span>
+                  </div>
                   <button
-                    key={tab.id}
-                    onClick={() => setActiveSidebarTab(tab.id as 'legend' | 'hotspots' | 'bins')}
-                    className={`flex items-center gap-1.5 px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap ${
-                      activeSidebarTab === tab.id
-                        ? 'text-saffron border-b-2 border-saffron'
-                        : 'text-gray-500 hover:text-gray-700'
-                    }`}
+                    onClick={() => setSidebarOpen(false)}
+                    className="p-2 rounded-lg hover:bg-gray-100 text-gray-500"
+                    aria-label="Close sidebar"
                   >
-                    {tab.icon && <tab.icon className="w-4 h-4" />}
-                    {tab.label}
+                    <X className="w-5 h-5" />
                   </button>
-                ))}
-              </div>
+                </div>
 
-              {/* Tab Content */}
-              <div className="flex-1 overflow-y-auto p-4">
-                {renderSidebarContent()}
+                {/* Tab Navigation */}
+                <div className="flex border-b border-gray-200 flex-shrink-0 overflow-x-auto">
+                  {[
+                    { id: 'hotspots', label: t('map.hotspots') || 'Hotspots', icon: MapPin },
+                    { id: 'bins', label: t('map.bins') || 'Smart Bins', icon: Trash2 },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      onClick={() => setActiveSidebarTab(tab.id as 'hotspots' | 'bins')}
+                      className={`flex items-center gap-1.5 px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap ${
+                        activeSidebarTab === tab.id
+                          ? 'text-saffron border-b-2 border-saffron'
+                          : 'text-gray-500 hover:text-gray-700'
+                      }`}
+                    >
+                      {tab.icon && <tab.icon className="w-4 h-4" />}
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Tab Content */}
+                <div className="flex-1 overflow-y-auto p-4">
+                  {renderSidebarContent()}
+                </div>
               </div>
+            </>
+          )}
+
+          {/* Desktop Sidebar - Hidden on mobile, visible on lg+ */}
+          <aside className="hidden lg:block w-96 bg-gray-50 border-l border-gray-200 p-4 overflow-y-auto flex flex-col h-full">
+            {/* Hotspots */}
+            <div className="mb-6">
+              <h3 className="font-semibold text-navy mb-3">{t('map.hotspots') || 'Hotspot List'}</h3>
+              <HotspotsPanel />
             </div>
-          </>
-        )}
 
-        {/* Desktop Sidebar - Hidden on mobile, visible on lg+ */}
-        <aside className="hidden lg:block w-96 bg-gray-50 border-l border-gray-200 p-4 overflow-y-auto flex flex-col h-full">
-          {/* Legend */}
-          <div className="mb-6">
-            <h3 className="font-semibold text-navy mb-3">{t('map.legend.title') || 'Legend'}</h3>
-            <LegendPanel />
-          </div>
-
-          {/* Hotspots */}
-          <div className="mb-6">
-            <h3 className="font-semibold text-navy mb-3">{t('map.hotspots') || 'Hotspot List'}</h3>
-            <HotspotsPanel />
-          </div>
-
-          {/* Smart Bins */}
-          <div>
-            <h3 className="font-semibold text-navy mb-3">{t('map.bins') || 'Smart Bin Status'}</h3>
-            <BinsPanel />
-          </div>
-        </aside>
+            {/* Smart Bins */}
+            <div>
+              <h3 className="font-semibold text-navy mb-3">{t('map.bins') || 'Smart Bin Status'}</h3>
+              <BinsPanel />
+            </div>
+          </aside>
+        </div>
       </div>
     </div>
   )

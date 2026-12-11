@@ -218,7 +218,7 @@ export default function RewardsPage() {
             <div>
               <p className="text-sm font-medium opacity-80">Reports Filed</p>
               <p className="text-4xl font-bold mt-1">
-                {reportsFiled === null ? '-' : reportsFiled.toLocaleString()}
+                {reportsFiled === null ? '-' : reportsFiled.toLocaleString('en-IN')}
               </p>
             </div>
             <FileText className="w-12 h-12 opacity-80" />

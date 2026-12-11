@@ -102,7 +102,7 @@ export default function OptimizationImpact({ routes, t }: OptimizationImpactProp
       {/* Summary */}
       <div className="mt-3 p-2 bg-saffron/5 border border-saffron/20 rounded">
         <p className="monitor-text-xs text-saffron-dark text-center">
-          Total estimated savings: {impact.distanceSaved} km | {impact.fuelSaved} L fuel | {impact.timeSaved} hrs | ₹{impact.costSaved.toLocaleString()} | {impact.emissionsReduced} kg CO₂
+          Total estimated savings: {impact.distanceSaved} km | {impact.fuelSaved} L fuel | {impact.timeSaved} hrs | ₹{impact.costSaved.toLocaleString('en-IN')} | {impact.emissionsReduced} kg CO₂
         </p>
       </div>
     </div>

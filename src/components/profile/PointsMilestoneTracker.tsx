@@ -55,7 +55,7 @@ export function PointsMilestoneTracker({ totalPoints }: PointsMilestoneTrackerPr
           </div>
           <div className="text-right">
             <p className="text-white/80 text-xs uppercase tracking-wide">{locale === 'hi' ? 'कुल पॉइंट्स' : 'Total Points'}</p>
-            <p className="text-white font-bold text-2xl">{totalPoints.toLocaleString()}</p>
+            <p className="text-white font-bold text-2xl">{totalPoints.toLocaleString('en-IN')}</p>
           </div>
         </div>
 
@@ -66,7 +66,7 @@ export function PointsMilestoneTracker({ totalPoints }: PointsMilestoneTrackerPr
               {locale === 'hi' ? 'अगला मील का पत्थर' : 'Next Milestone'}:
               {hasReachedMax 
                 ? (locale === 'hi' ? 'Coming Soon!' : 'Coming Soon!') 
-                : `${nextMilestonePoints.toLocaleString()} pts`}
+                : `${nextMilestonePoints.toLocaleString('en-IN')} pts`}
             </span>
             <span>{hasReachedMax ? '100%' : progressPercentage.toFixed(1) + '%'}</span>
           </div>
@@ -154,7 +154,7 @@ export function PointsMilestoneTracker({ totalPoints }: PointsMilestoneTrackerPr
                         </div>
                         <div className="flex-shrink-0 text-right">
                           <p className={`font-bold text-lg ${isCompleted ? 'text-saffron' : 'text-gray-500'}`}>
-                            {(milestoneNumber * 1000).toLocaleString()}
+                            {(milestoneNumber * 1000).toLocaleString('en-IN')}
                           </p>
                           <p className="text-xs text-gray-400">{locale === 'hi' ? 'पॉइंट्स' : 'pts'}</p>
                         </div>
@@ -243,14 +243,14 @@ export function PointsMilestoneTracker({ totalPoints }: PointsMilestoneTrackerPr
             <p className="text-xs text-gray-500">{locale === 'hi' ? 'पूर्ण मील के पत्थर' : 'Milestones Done'}</p>
           </div>
           <div className="p-3 bg-white rounded-lg border border-gray-200">
-            <p className="text-2xl font-bold text-navy">{totalPoints.toLocaleString()}</p>
+            <p className="text-2xl font-bold text-navy">{totalPoints.toLocaleString('en-IN')}</p>
             <p className="text-xs text-gray-500">{locale === 'hi' ? 'कुल पॉइंट्स' : 'Total Points'}</p>
           </div>
           <div className="p-3 bg-white rounded-lg border border-gray-200">
             <p className="text-2xl font-bold text-green">
-              {completedMilestones >= MAX_MILESTONES
-                ? (locale === 'hi' ? 'Coming Soon!' : 'Coming Soon!')
-                : `${nextMilestonePoints.toLocaleString()}`}
+                  {completedMilestones >= MAX_MILESTONES
+                    ? (locale === 'hi' ? 'Coming Soon!' : 'Coming Soon!')
+                    : `${nextMilestonePoints.toLocaleString('en-IN')}`}
             </p>
             <p className="text-xs text-gray-500">{locale === 'hi' ? 'अगला लक्ष्य' : 'Next Target'}</p>
           </div>
