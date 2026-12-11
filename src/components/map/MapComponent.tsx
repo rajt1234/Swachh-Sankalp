@@ -165,7 +165,7 @@ export default function MapComponent() {
       zoom={5}
       className="h-full w-full z-0"
       scrollWheelZoom={true}
-      whenReady={() => {}}
+      whenReady={() => { }}
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -180,13 +180,13 @@ export default function MapComponent() {
           onEachFeature={(feature: GeoJSON.Feature<GeoJSON.Geometry, GeoJSON.GeoJsonProperties>, layer: L.Layer) => {
             // Store original style for reset
             const originalStyle = getStateStyle(feature)
-            
+
             layer.on({
               mouseover: (e) => {
                 const layerTarget = e.target
                 layerTarget.setStyle(highlightStyle)
                 layerTarget.bringToFront()
-                
+
                 // Show tooltip with state name
                 const stateName = feature.properties?.state_name || 'Unknown'
                 const lgdCode = feature.properties?.state_lgd || 'N/A'
@@ -229,10 +229,6 @@ export default function MapComponent() {
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded-full bg-green-500 flex-shrink-0" />
             <span>Low Severity</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-saffron flex-shrink-0" />
-            <span>Fill Level</span>
           </div>
         </div>
       </div>

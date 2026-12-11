@@ -62,6 +62,7 @@ export default function ReportPage() {
   const [isLookingUpPin, setIsLookingUpPin] = useState(false)
   const [pinError, setPinError] = useState('')
   const [suggestions, setSuggestions] = useState<Array<{ area: string; city: string; state: string; pincode: string }>>([])
+  const [locationError, setLocationError] = useState('')
 
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [aiResult, setAiResult] = useState<{
@@ -125,15 +126,69 @@ export default function ReportPage() {
       return
     }
     setIsDetectingLocation(true)
+    setLocationError('')
+    setErrorMessage('')
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLatitude(position.coords.latitude)
-        setLongitude(position.coords.longitude)
-        setLocationText(`${position.coords.latitude.toFixed(6)}, ${position.coords.longitude.toFixed(6)}`)
+      async (position) => {
+        const lat = position.coords.latitude
+        const lng = position.coords.longitude
+        setLatitude(lat)
+        setLongitude(lng)
+        // Set coordinates as temporary location text
+        setLocationText(`${lat.toFixed(6)}, ${lng.toFixed(6)}`)
         setIsDetectingLocation(false)
+        
+        // Try to get human-readable location name via reverse geocoding
+        try {
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`,
+            {
+              headers: {
+                'Accept': 'application/json',
+                'User-Agent': 'SwachhSankalp/1.0'
+              }
+            }
+          )
+          if (response.ok) {
+            const data = await response.json()
+            const address = data.address
+            if (address) {
+              // Build readable location name
+              const parts = []
+              if (address.suburb) parts.push(address.suburb)
+              else if (address.neighbourhood) parts.push(address.neighbourhood)
+              else if (address.village) parts.push(address.village)
+              else if (address.city_district) parts.push(address.city_district)
+              else if (address.town) parts.push(address.town)
+              else if (address.city) parts.push(address.city)
+              if (address.state) parts.push(address.state)
+              else if (address.province) parts.push(address.province)
+              if (address.country) parts.push(address.country)
+              
+              const readableName = parts.length > 0 ? parts.join(', ') : ''
+              if (readableName) {
+                setLocationText(readableName)
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('Reverse geocoding failed:', err)
+          // Keep coordinates as fallback
+        }
       },
       (error) => {
-        setErrorMessage(locale === 'hi' ? 'स्थान का पता लगाने में विफल। कृपया मैन्युअल रूप से दर्ज करें।' : 'Failed to detect location. Please enter manually.')
+        let errorMsg = ''
+        if (error.code === error.PERMISSION_DENIED) {
+          errorMsg = locale === 'hi' ? 'स्थान की अनुमति अस्वीकृत। कृपया ब्राउज़र सेटिंग्स में स्थान की अनुमति दें या मैन्युअल रूप से स्थान दर्ज करें।' : 'Location permission denied. Please enable location access in browser settings or enter location manually.'
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          errorMsg = locale === 'hi' ? 'स्थान जानकारी उपलब्ध नहीं है। कृपया पुनः प्रयास करें या मैन्युअल रूप से दर्ज करें।' : 'Location information unavailable. Please try again or enter manually.'
+        } else if (error.code === error.TIMEOUT) {
+          errorMsg = locale === 'hi' ? 'स्थान का पता लगाने में समय समाप्त। कृपया पुनः प्रयास करें।' : 'Location request timed out. Please try again.'
+        } else {
+          errorMsg = locale === 'hi' ? 'स्थान का पता लगाने में विफल। कृपया मैन्युअल रूप से दर्ज करें।' : 'Failed to detect location. Please enter manually.'
+        }
+        setLocationError(errorMsg)
+        setErrorMessage(errorMsg)
         setIsDetectingLocation(false)
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
@@ -247,6 +302,24 @@ export default function ReportPage() {
     }
     if (!imageFile) {
       setErrorMessage(locale === 'hi' ? 'कृपया समस्या की छवि अपलोड करें' : 'Please upload an image of the waste issue')
+      return
+    }
+    
+    // Validate location - must have valid coordinates
+    const isValidCoordinate = (lat: number | null, lng: number | null) => {
+      return (
+        typeof lat === 'number' &&
+        typeof lng === 'number' &&
+        lat >= -90 && lat <= 90 &&
+        lng >= -180 && lng <= 180 &&
+        !isNaN(lat) && !isNaN(lng)
+      )
+    }
+    
+    if (!isValidCoordinate(latitude, longitude)) {
+      const errorMsg = locale === 'hi' ? 'कृपया रिपोर्ट जमा करने से पहले अपना स्थान पहचानें या चुनें।' : 'Please detect or select your location before submitting the report.'
+      setLocationError(errorMsg)
+      setErrorMessage(errorMsg)
       return
     }
 
@@ -585,7 +658,7 @@ export default function ReportPage() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                    {locale === 'hi' ? 'स्थान' : 'Location'}
+                    {locale === 'hi' ? 'स्थान ' : 'Location '} <span className="text-red-500">*</span>
                   </label>
                   <div className="flex gap-2">
                     <div className="relative flex-1">
@@ -593,8 +666,13 @@ export default function ReportPage() {
                       <input
                         type="text"
                         value={locationText}
-                        onChange={(e) => setLocationText(e.target.value)}
-                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-saffron focus:border-saffron transition-colors"
+                        onChange={(e) => {
+                          setLocationText(e.target.value)
+                          setLocationError('')
+                        }}
+                        className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-saffron focus:border-saffron transition-colors ${
+                          locationError ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                        }`}
                         placeholder={locale === 'hi'
                           ? 'स्थान दर्ज करें या खोजें...'
                           : 'Enter or search location...'}
@@ -613,7 +691,13 @@ export default function ReportPage() {
                       {locale === 'hi' ? 'खोजें' : 'Detect'}
                     </button>
                   </div>
-                  {latitude && longitude && (
+                  {locationError && (
+                    <p className="text-xs text-red-500 mt-1.5 flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3" />
+                      {locationError}
+                    </p>
+                  )}
+                  {latitude && longitude && !locationError && (
                     <p className="text-xs text-green-600 mt-1.5 flex items-center gap-1">
                       <CheckCircle className="w-3 h-3" />
                       {locale === 'hi' ? 'स्थान सफलतापूर्वक पता चला' : 'Location detected successfully'}

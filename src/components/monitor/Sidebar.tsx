@@ -13,7 +13,6 @@ import {
   BarChart3,
   Bell,
   Wifi,
-  Settings,
   ChevronLeft,
   X,
   Cpu,
@@ -44,7 +43,6 @@ const navItems = [
   { id: 'alerts', icon: Bell, label: 'icro.sidebar.alerts' },
   { id: 'reports', icon: Package, label: 'icro.sidebar.reports' },
   { id: 'iot', icon: Wifi, label: 'icro.sidebar.iotSensors' },
-  { id: 'settings', icon: Settings, label: 'icro.sidebar.settings' },
 ] as const
 
 export default function Sidebar({

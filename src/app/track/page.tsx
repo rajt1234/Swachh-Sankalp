@@ -253,14 +253,14 @@ export default function TrackPage() {
                     </p>
                   </div>
 
-                  {(complaint.location_text || complaint.address) && (
+                  {(complaint.address || complaint.location_text) && (
                     <div className="p-4 bg-gray-50 rounded-xl border border-gray-200">
                       <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">
                         {locale === 'hi' ? 'स्थान' : 'Location'}
                       </p>
                       <p className="text-sm text-navy flex items-start gap-2">
                         <MapPin className="w-4 h-4 text-gray-400 flex-shrink-0 mt-0.5" />
-                        {complaint.location_text || complaint.address}
+                        {complaint.address || complaint.location_text}
                       </p>
                     </div>
                   )}

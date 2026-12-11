@@ -1,10 +1,11 @@
 'use client'
 
-import { useState, Suspense } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useLanguage } from '@/lib/i18n'
 import { Complaint, SmartBin } from '@/lib/types'
+import { createClient } from '@/lib/supabase/client'
 import dynamic from 'next/dynamic'
-import { MapPin, Trash2, X } from 'lucide-react'
+import { MapPin, Trash2, X, Loader2, AlertTriangle } from 'lucide-react'
 
 const MapComponent = dynamic(() => import('@/components/map/MapComponent'), {
   ssr: false,
@@ -18,19 +19,6 @@ const MapComponent = dynamic(() => import('@/components/map/MapComponent'), {
   ),
 })
 
-const hotspotData: Complaint[] = [
-  { id: '1', user_id: '', description: 'Overflowing garbage near market', latitude: 28.6139, longitude: 77.2090, location_text: 'Connaught Place, Delhi', ai_severity: 'high', status: 'pending', created_at: '', updated_at: '' },
-  { id: '2', user_id: '', description: 'Plastic waste on beach', latitude: 18.9432, longitude: 72.8235, location_text: 'Marine Drive, Mumbai', ai_severity: 'medium', status: 'in_progress', created_at: '', updated_at: '' },
-  { id: '3', user_id: '', description: 'E-waste dumped in open area', latitude: 12.9352, longitude: 77.6245, location_text: 'Koramangala, Bangalore', ai_severity: 'high', status: 'pending', created_at: '', updated_at: '' },
-  { id: '4', user_id: '', description: 'Organic waste accumulation', latitude: 13.0500, longitude: 80.2824, location_text: 'Marina Beach, Chennai', ai_severity: 'low', status: 'resolved', created_at: '', updated_at: '' },
-  { id: '5', user_id: '', description: 'Mixed waste at junction', latitude: 22.5448, longitude: 88.3426, location_text: 'Victoria Memorial, Kolkata', ai_severity: 'medium', status: 'pending', created_at: '', updated_at: '' },
-  { id: '6', user_id: '', description: 'Legacy waste at dumpsite', latitude: 17.3850, longitude: 78.4867, location_text: 'Hyderabad, Telangana', ai_severity: 'high', status: 'in_progress', created_at: '', updated_at: '' },
-  { id: '7', user_id: '', description: 'Segregation failure at source', latitude: 26.9124, longitude: 75.7873, location_text: 'Jaipur, Rajasthan', ai_severity: 'medium', status: 'pending', created_at: '', updated_at: '' },
-  { id: '8', user_id: '', description: 'Construction debris on road', latitude: 23.0225, longitude: 72.5714, location_text: 'Ahmedabad, Gujarat', ai_severity: 'high', status: 'pending', created_at: '', updated_at: '' },
-  { id: '9', user_id: '', description: 'Wet waste mixed with dry waste', latitude: 19.0760, longitude: 72.8777, location_text: 'Dadar, Mumbai', ai_severity: 'medium', status: 'resolved', created_at: '', updated_at: '' },
-  { id: '10', user_id: '', description: 'Public littering near temple', latitude: 10.8505, longitude: 76.2711, location_text: 'Thrissur, Kerala', ai_severity: 'low', status: 'resolved', created_at: '', updated_at: '' },
-]
-
 const binData: SmartBin[] = [
   { id: '1', location_text: 'Connaught Place, Delhi', latitude: 28.6315, longitude: 77.2167, fill_level: 75, category: 'mixed', created_at: '' },
   { id: '2', location_text: 'India Gate, Delhi', latitude: 28.6129, longitude: 77.2295, fill_level: 45, category: 'organic', created_at: '' },
@@ -42,73 +30,322 @@ const binData: SmartBin[] = [
   { id: '8', location_text: 'Howrah Bridge, Kolkata', latitude: 22.5851, longitude: 88.3468, fill_level: 58, category: 'recyclable', created_at: '' },
 ]
 
+interface HotspotComplaint {
+  id: string
+  description: string
+  latitude: number
+  longitude: number
+  location_text: string
+  address?: string
+  city?: string
+  state?: string
+  ai_category?: string
+  ai_severity: 'high' | 'medium' | 'low'
+  status: 'pending' | 'viewed' | 'in_progress'
+  created_at: string
+  updated_at: string
+}
+
+const getSeverityColor = (severity: string) => {
+  if (severity === 'high') return 'bg-red-500'
+  if (severity === 'medium') return 'bg-yellow-500'
+  return 'bg-green-500'
+}
+
+const getSeverityPercentage = (severity: string) => {
+  if (severity === 'high') return 90
+  if (severity === 'medium') return 60
+  return 30
+}
+
+const getFillLevelColor = (level: number) => {
+  if (level >= 80) return '#ef4444'
+  if (level >= 50) return '#f59e0b'
+  return '#22c55e'
+}
+
+// Cache for reverse geocoding results
+const geocodeCache = new Map<string, string>()
+
+// Get a readable location name from complaint fields
+const getReadableLocation = (complaint: HotspotComplaint): string => {
+  // Priority 1: location_text (if it's not just coordinates)
+  if (complaint.location_text && !/^-?\d+\.?\d*,\s*-?\d+\.?\d*$/.test(complaint.location_text.trim())) {
+    return complaint.location_text
+  }
+  
+  // Priority 2: address field
+  if (complaint.address && !/^-?\d+\.?\d*,\s*-?\d+\.?\d*$/.test(complaint.address.trim())) {
+    return complaint.address
+  }
+  
+  // Priority 3: city and state
+  const parts = []
+  if (complaint.city) parts.push(complaint.city)
+  if (complaint.state) parts.push(complaint.state)
+  if (parts.length > 0) {
+    return parts.join(', ')
+  }
+  
+  // Priority 4: Fallback to coordinates
+  return `Location details unavailable`
+}
+
+// Reverse geocoding with caching
+const reverseGeocode = async (lat: number, lng: number): Promise<string> => {
+  const cacheKey = `${lat.toFixed(6)},${lng.toFixed(6)}`
+  
+  // Check cache first
+  if (geocodeCache.has(cacheKey)) {
+    return geocodeCache.get(cacheKey)!
+  }
+  
+  try {
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`,
+      {
+        headers: {
+          'Accept': 'application/json',
+          'User-Agent': 'SwachhSankalp/1.0'
+        }
+      }
+    )
+    
+    if (!response.ok) {
+      throw new Error('Geocoding request failed')
+    }
+    
+    const data = await response.json()
+    
+    // Build readable address from Nominatim response
+    const address = data.address
+    if (!address) {
+      throw new Error('No address in response')
+    }
+    
+    const parts = []
+    // Try to get meaningful location parts
+    if (address.suburb) parts.push(address.suburb)
+    else if (address.neighbourhood) parts.push(address.neighbourhood)
+    else if (address.village) parts.push(address.village)
+    else if (address.city_district) parts.push(address.city_district)
+    else if (address.town) parts.push(address.town)
+    else if (address.city) parts.push(address.city)
+    
+    if (address.state) parts.push(address.state)
+    else if (address.province) parts.push(address.province)
+    
+    const result = parts.length > 0 ? parts.join(', ') : 'Location details unavailable'
+    
+    // Cache the result
+    geocodeCache.set(cacheKey, result)
+    return result
+  } catch (err) {
+    console.warn('Reverse geocoding failed:', err)
+    const fallback = 'Location details unavailable'
+    geocodeCache.set(cacheKey, fallback)
+    return fallback
+  }
+}
+
+// Get display name for a hotspot (with async reverse geocoding fallback)
+const getDisplayName = async (hotspot: HotspotComplaint): Promise<string> => {
+  // Try static fields first
+  const staticName = getReadableLocation(hotspot)
+  if (staticName !== 'Location details unavailable') {
+    return staticName
+  }
+  
+  // Fallback to reverse geocoding
+  return await reverseGeocode(hotspot.latitude, hotspot.longitude)
+}
+
 export default function MapPage() {
   const { t } = useLanguage()
   const [showAllHotspots, setShowAllHotspots] = useState(false)
   const [showAllBins, setShowAllBins] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [activeSidebarTab, setActiveSidebarTab] = useState<'hotspots' | 'bins'>('hotspots')
+  const [activeSidebarTab, setActiveSidebarTab] = useState<'hotspots'>('hotspots')
+  const [hotspots, setHotspots] = useState<HotspotComplaint[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
-  // Calculate hotspot severity counts
+  const supabase = createClient()
+
+  // Fetch active complaints from Supabase
+  useEffect(() => {
+    const fetchActiveComplaints = async () => {
+      setLoading(true)
+      setError(null)
+
+      try {
+        const { data, error: fetchError } = await supabase
+          .from('complaints')
+          .select(`
+            id,
+            description,
+            latitude,
+            longitude,
+            location_text,
+            address,
+            city,
+            state,
+            ai_category,
+            ai_severity,
+            status,
+            created_at,
+            updated_at
+          `)
+          .in('status', ['pending', 'viewed', 'in_progress'])
+          .not('latitude', 'is', null)
+          .not('longitude', 'is', null)
+
+        if (fetchError) {
+          console.error('Error fetching complaints:', fetchError)
+          setError(fetchError.message)
+          setHotspots([])
+          return
+        }
+
+        // Filter out complaints with invalid coordinates
+        const validComplaints = (data || []).filter((complaint: any) => {
+          const lat = complaint.latitude
+          const lng = complaint.longitude
+          return (
+            typeof lat === 'number' &&
+            typeof lng === 'number' &&
+            lat >= -90 && lat <= 90 &&
+            lng >= -180 && lng <= 180 &&
+            !isNaN(lat) && !isNaN(lng)
+          )
+        }) as HotspotComplaint[]
+
+        setHotspots(validComplaints)
+      } catch (err) {
+        console.error('Unexpected error fetching complaints:', err)
+        setError('Failed to load complaints')
+        setHotspots([])
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchActiveComplaints()
+  }, [])
+
+  // Calculate hotspot severity counts dynamically
   const severityCounts = {
-    total: hotspotData.length,
-    high: hotspotData.filter(h => h.ai_severity === 'high').length,
-    medium: hotspotData.filter(h => h.ai_severity === 'medium').length,
-    low: hotspotData.filter(h => h.ai_severity === 'low').length,
+    total: hotspots.length,
+    high: hotspots.filter(h => h.ai_severity === 'high').length,
+    medium: hotspots.filter(h => h.ai_severity === 'medium').length,
+    low: hotspots.filter(h => h.ai_severity === 'low').length,
   }
 
-  const getSeverityColor = (severity: string) => {
-    if (severity === 'high') return 'bg-red-500'
-    if (severity === 'medium') return 'bg-yellow-500'
-    return 'bg-green-500'
-  }
+  const HotspotsPanel = () => {
+    const [displayNames, setDisplayNames] = useState<Map<string, string>>(new Map())
+    const [namesLoading, setNamesLoading] = useState<Set<string>>(new Set())
 
-  const getSeverityPercentage = (severity: string) => {
-    if (severity === 'high') return 90
-    if (severity === 'medium') return 60
-    return 30
-  }
+    // Load display names for hotspots
+    useEffect(() => {
+      const loadNames = async () => {
+        const hotspotsToLoad = showAllHotspots ? hotspots : hotspots.slice(0, 5)
+        
+        for (const hotspot of hotspotsToLoad) {
+          if (!displayNames.has(hotspot.id) && !namesLoading.has(hotspot.id)) {
+            setNamesLoading(prev => new Set(prev).add(hotspot.id))
+            try {
+              const name = await getDisplayName(hotspot)
+              setDisplayNames(prev => new Map(prev).set(hotspot.id, name))
+            } catch (err) {
+              console.warn('Failed to get display name:', err)
+            } finally {
+              setNamesLoading(prev => {
+                const next = new Set(prev)
+                next.delete(hotspot.id)
+                return next
+              })
+            }
+          }
+        }
+      }
+      
+      loadNames()
+    }, [hotspots, showAllHotspots, displayNames])
 
-  const getFillLevelColor = (level: number) => {
-    if (level >= 80) return '#ef4444'
-    if (level >= 50) return '#f59e0b'
-    return '#22c55e'
-  }
+    if (loading) {
+      return (
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="bg-white p-3 rounded-lg border border-gray-200 animate-pulse">
+              <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+              <div className="h-3 bg-gray-200 rounded w-full"></div>
+              <div className="h-3 bg-gray-200 rounded w-2/3 mt-1"></div>
+            </div>
+          ))}
+        </div>
+      )
+    }
 
-  const HotspotsPanel = () => (
-    <div className="space-y-3">
-      {(showAllHotspots ? hotspotData : hotspotData.slice(0, 5)).map((hotspot) => {
-        const percentage = getSeverityPercentage(hotspot.ai_severity || 'low')
-        const barColor = percentage >= 80 ? '#ef4444' : percentage >= 50 ? '#f59e0b' : '#22c55e'
-        return (
-          <div key={hotspot.id} className="bg-white p-3 rounded-lg border border-gray-200">
-            <h4 className="text-sm font-medium text-navy truncate">{hotspot.location_text}</h4>
-            <p className="text-xs text-gray-600 mt-1 line-clamp-2">{hotspot.description}</p>
-            <div className="mt-2">
-              <div className="flex justify-between text-xs text-gray-500 mb-1">
-                <span>{t('map.legend.severity') || 'Severity'}</span>
-                <span>{percentage}%</span>
-              </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
-                <div
-                  className="h-2 rounded-full transition-all"
-                  style={{ width: `${percentage}%`, backgroundColor: barColor }}
-                />
+    if (error) {
+      return (
+        <div className="text-center py-4">
+          <AlertTriangle className="w-8 h-8 text-yellow-500 mx-auto mb-2" />
+          <p className="text-sm text-gray-600">{t('map.error.loadingFailed') || 'Failed to load hotspots'}</p>
+          <p className="text-xs text-gray-400 mt-1">{error}</p>
+        </div>
+      )
+    }
+
+    if (hotspots.length === 0) {
+      return (
+        <div className="text-center py-8">
+          <p className="text-gray-500">{t('map.empty.noHotspots') || 'No active hotspots found'}</p>
+        </div>
+      )
+    }
+
+    return (
+      <div className="space-y-3">
+        {(showAllHotspots ? hotspots : hotspots.slice(0, 5)).map((hotspot) => {
+          const percentage = getSeverityPercentage(hotspot.ai_severity || 'low')
+          const barColor = percentage >= 80 ? '#ef4444' : percentage >= 50 ? '#f59e0b' : '#22c55e'
+          const displayName = displayNames.get(hotspot.id) || hotspot.location_text
+          const isLoadingName = namesLoading.has(hotspot.id)
+          return (
+            <div key={hotspot.id} className="bg-white p-3 rounded-lg border border-gray-200">
+              <h4 className="text-sm font-medium text-navy truncate">
+                {isLoadingName ? (
+                  <span className="animate-pulse inline-block w-24 h-4 bg-gray-200 rounded" />
+                ) : (
+                  displayName
+                )}
+              </h4>
+              <div className="mt-2">
+                <div className="flex justify-between text-xs text-gray-500 mb-1">
+                  <span>{t('map.legend.severity') || 'Severity'}</span>
+                  <span>{getSeverityPercentage(hotspot.ai_severity || 'low')}%</span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    className="h-2 rounded-full transition-all"
+                    style={{ width: `${getSeverityPercentage(hotspot.ai_severity || 'low')}%`, backgroundColor: percentage >= 80 ? '#ef4444' : percentage >= 50 ? '#f59e0b' : '#22c55e' }}
+                  />
+                </div>
               </div>
             </div>
-          </div>
-        )
-      })}
-      {hotspotData.length > 5 && (
-        <button
-          onClick={() => setShowAllHotspots(!showAllHotspots)}
-          className="text-sm text-saffron hover:text-saffron-dark font-medium w-full text-left"
-        >
-          {showAllHotspots ? (t('map.showLess') || 'Show Less') : (t('map.viewMore') || 'View More')}
-        </button>
-      )}
-    </div>
-  )
+          )}
+        )}
+        {hotspots.length > 5 && (
+          <button
+            onClick={() => setShowAllHotspots(!showAllHotspots)}
+            className="text-sm text-saffron hover:text-saffron-dark font-medium w-full text-left"
+          >
+            {showAllHotspots ? (t('map.showLess') || 'Show Less') : (t('map.viewMore') || 'View More')}
+          </button>
+        )}
+      </div>
+    )
+  }
 
   const BinsPanel = () => (
     <div className="space-y-3">
@@ -142,16 +379,11 @@ export default function MapPage() {
   )
 
   const renderSidebarContent = () => {
-    switch (activeSidebarTab) {
-      case 'hotspots':
-        return <HotspotsPanel />
-      case 'bins':
-        return <BinsPanel />
-    }
+    return <HotspotsPanel />
   }
 
   return (
-      <div className="min-h-[calc(100vh-64px)] bg-white">
+    <div className="min-h-[calc(100vh-64px)] bg-white">
       {/* Page Header - Matching Rewards page style */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
         <div className="flex items-center justify-between mb-2">
@@ -185,7 +417,7 @@ export default function MapPage() {
               <p className="text-2xl font-bold text-navy">{severityCounts.total}</p>
             </div>
           </div>
-          
+
           {/* High Severity */}
           <div className="bg-white rounded-lg border border-gray-200 p-4 flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center">
@@ -196,7 +428,7 @@ export default function MapPage() {
               <p className="text-2xl font-bold text-red-600">{severityCounts.high}</p>
             </div>
           </div>
-          
+
           {/* Medium Severity */}
           <div className="bg-white rounded-lg border border-gray-200 p-4 flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-yellow-50 flex items-center justify-center">
@@ -207,7 +439,7 @@ export default function MapPage() {
               <p className="text-2xl font-bold text-yellow-600">{severityCounts.medium}</p>
             </div>
           </div>
-          
+
           {/* Low Severity */}
           <div className="bg-white rounded-lg border border-gray-200 p-4 flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center">
@@ -266,12 +498,11 @@ export default function MapPage() {
                 {/* Tab Navigation */}
                 <div className="flex border-b border-gray-200 flex-shrink-0 overflow-x-auto">
                   {[
-                    { id: 'hotspots', label: t('map.hotspots') || 'Hotspots', icon: MapPin },
-                    { id: 'bins', label: t('map.bins') || 'Smart Bins', icon: Trash2 },
+                    { id: 'hotspots' as const, label: t('map.hotspots') || 'Hotspots', icon: MapPin },
                   ].map((tab) => (
                     <button
                       key={tab.id}
-                      onClick={() => setActiveSidebarTab(tab.id as 'hotspots' | 'bins')}
+                      onClick={() => setActiveSidebarTab(tab.id)}
                       className={`flex items-center gap-1.5 px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap ${
                         activeSidebarTab === tab.id
                           ? 'text-saffron border-b-2 border-saffron'
@@ -298,12 +529,6 @@ export default function MapPage() {
             <div className="mb-6">
               <h3 className="font-semibold text-navy mb-3">{t('map.hotspots') || 'Hotspot List'}</h3>
               <HotspotsPanel />
-            </div>
-
-            {/* Smart Bins */}
-            <div>
-              <h3 className="font-semibold text-navy mb-3">{t('map.bins') || 'Smart Bin Status'}</h3>
-              <BinsPanel />
             </div>
           </aside>
         </div>

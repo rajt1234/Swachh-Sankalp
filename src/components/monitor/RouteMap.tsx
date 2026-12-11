@@ -695,12 +695,12 @@ export default function RouteMap({
             </div>
           )}
 
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-[1100] monitor-map-legend flex flex-wrap justify-center gap-3">
-            <div className="bg-white/95 backdrop-blur-sm rounded-lg shadow-xl border border-gray-200 p-2.5 min-w-[280px] max-w-[90vw]">
+          <div className="absolute bottom-4 right-4 z-[1100] monitor-map-legend flex flex-wrap justify-end gap-3 max-w-[calc(100vw-32px)] sm:max-w-[320px] lg:max-w-[400px]">
+            <div className="bg-white/95 backdrop-blur-sm rounded-lg shadow-xl border border-gray-200 p-2.5 max-w-full">
               <div className="flex items-center gap-1.5 mb-1.5">
                 <h4 className="font-semibold text-navy monitor-text-sm">{t('icro.map.legend.routes')}</h4>
               </div>
-              <div className="flex flex-wrap items-center gap-3 monitor-text-xs">
+              <div className="flex flex-wrap items-center gap-3 monitor-text-xs justify-end">
                 {[
                   { label: t('icro.routeOverview.completed'), color: '#10b981' },
                   { label: t('icro.routeOverview.inProgress'), color: '#3b82f6' },
@@ -714,9 +714,9 @@ export default function RouteMap({
                   </div>
                 ))}
               </div>
-              <div className="mt-2 pt-2 border-t border-gray-200 flex flex-wrap items-center gap-3 monitor-text-xs">
+              <div className="mt-2 pt-2 border-t border-gray-200 flex flex-wrap items-center gap-3 monitor-text-xs justify-end">
                 <h4 className="font-semibold text-navy mb-0.5">{t('icro.map.legend.vehicles')}</h4>
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3 justify-end">
                   {[
                     { label: 'Compactor', color: '#3b82f6' },
                     { label: 'Tipper', color: '#10b981' },
@@ -732,9 +732,9 @@ export default function RouteMap({
                   ))}
                 </div>
               </div>
-              <div className="mt-2 pt-2 border-t border-gray-200 flex flex-wrap items-center gap-3 monitor-text-xs">
+              <div className="mt-2 pt-2 border-t border-gray-200 flex flex-wrap items-center gap-3 monitor-text-xs justify-end">
                 <h4 className="font-semibold text-navy mb-0.5">{t('icro.map.legend.stops')}</h4>
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3 justify-end">
                   {[
                     { label: 'Completed', color: '#10b981' },
                     { label: 'Arrived', color: '#3b82f6' },
