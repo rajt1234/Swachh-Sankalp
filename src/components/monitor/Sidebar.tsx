@@ -41,7 +41,6 @@ const navItems = [
   { id: 'workforce', icon: Users, label: 'icro.sidebar.workforce' },
   { id: 'analytics', icon: BarChart3, label: 'icro.sidebar.analytics' },
   { id: 'alerts', icon: Bell, label: 'icro.sidebar.alerts' },
-  { id: 'reports', icon: Package, label: 'icro.sidebar.reports' },
   { id: 'iot', icon: Wifi, label: 'icro.sidebar.iotSensors' },
 ] as const
 

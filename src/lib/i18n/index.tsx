@@ -359,6 +359,23 @@ const translations = {
     'map.bin.fillLevel': 'Fill Level',
     'map.bin.category': 'Category',
     'map.overview.totalHotspots': 'Total Hotspots',
+  
+    // Complaints page (Monitor section)
+    'complaints.status.pending': 'Pending',
+    'complaints.status.viewed': 'Viewed',
+    'complaints.status.in_progress': 'In Progress',
+    'complaints.status.resolved': 'Resolved',
+    'complaints.status.rejected': 'Rejected',
+    'complaints.status.countLabel': 'Complaints',
+    'complaints.searchPlaceholder': 'Search complaints...',
+    'complaints.filter.all': 'All Complaints',
+    'complaints.totalLabel': 'complaints',
+    'complaints.loading': 'Loading complaints...',
+    'complaints.error.title': 'Failed to load complaints',
+    'complaints.empty.title': 'No complaints to display yet',
+    'complaints.empty.filtered': 'No complaints match the selected status filter.',
+    'complaints.empty.searched': 'No complaints match your search.',
+    'complaints.empty.description': 'When complaints are submitted, they will appear here with photos, details, location, date, and status.',
   },
   hi: {
     'nav.home': 'होम',
@@ -708,6 +725,23 @@ const translations = {
     'map.bin.fillLevel': 'भराव स्तर',
     'map.bin.category': 'श्रेणी',
     'map.overview.totalHotspots': 'कुल हॉटस्पॉट',
+
+    // Complaints page (Monitor section)
+    'complaints.status.pending': 'लंबित',
+    'complaints.status.viewed': 'देखा गया',
+    'complaints.status.in_progress': 'कार्रवाई में',
+    'complaints.status.resolved': 'हल की गई',
+    'complaints.status.rejected': 'अस्वीकृत',
+    'complaints.status.countLabel': 'शिकायतें',
+    'complaints.searchPlaceholder': 'शिकायतें खोजें...',
+    'complaints.filter.all': 'सभी शिकायतें',
+    'complaints.totalLabel': 'शिकायतें',
+    'complaints.loading': 'शिकायतें लोड हो रही हैं...',
+    'complaints.error.title': 'शिकायतें लोड करने में विफल',
+    'complaints.empty.title': 'दिखाने के लिए कोई शिकायत नहीं',
+    'complaints.empty.filtered': 'चुनी गई स्थिति से मेल खाने वाली कोई शिकायत नहीं।',
+    'complaints.empty.searched': 'आपकी खोज से मेल खाने वाली कोई शिकायत नहीं।',
+    'complaints.empty.description': 'जब शिकायतें जमा की जाएंगी, तो वे यहां फोटो, विवरण, स्थान, तारीख और स्थिति के साथ दिखाई देंगी।',
   }
 }
 
