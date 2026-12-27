@@ -10,7 +10,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Swachh Sankalp - Smart WasteWise Management System",
+  title: "Swachh Sankalp",
   description: "Building cleaner, greener communities through technology, citizen participation, and sustainable waste management.",
 };
 
